@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>Poker Trainer Demo</title>
+
+<style>
+body { font-family: Arial; background:#0f172a; color:white; text-align:center;}
+select { margin:5px; padding:8px; border-radius:6px;}
+.grid { display:grid; grid-template-columns:repeat(13,40px); gap:2px; justify-content:center;}
+.cell { width:40px;height:40px;background:#1e293b;font-size:10px;display:flex;align-items:center;justify-content:center;}
+.open{background:#22c55e;}
+.flat{background:#3b82f6;}
+.threebet{background:#ef4444;}
+</style>
+</head>
+
+<body>
+
+<h2>Poker Range Trainer</h2>
+
+<select id="spot" onchange="loadSpot()">
+
+<!-- OPEN -->
+<option value="UTG_open">UTG Open 100bb</option>
+<option value="HJ_open">HJ Open 100bb</option>
+<option value="CO_open">CO Open 100bb</option>
+<option value="BTN_open">BTN Open 100bb</option>
+<option value="SB_open">SB Open 100bb</option>
+
+<!-- BB DEFENSE -->
+<option value="BB_vs_UTG">BB vs UTG Open</option>
+<option value="BB_vs_CO">BB vs CO Open</option>
+<option value="BB_vs_BTN">BB vs BTN Open</option>
+
+<!-- SB DEFENSE -->
+<option value="SB_vs_CO">SB vs CO Open</option>
+<option value="SB_vs_BTN">SB vs BTN Open</option>
+
+<!-- PUSH 10bb -->
+<option value="10bb_UTG">10bb UTG Jam</option>
+<option value="10bb_BTN">10bb BTN Jam</option>
+
+</select>
+
+<div class="grid" id="grid"></div>
+
+<script>
+
+const ranks = ["A","K","Q","J","T","9","8","7","6","5","4","3","2"];
+const grid = document.getElementById("grid");
+
+let cells = {};
+
+// CREA GRIGLIA
+for(let i=0;i<13;i++){
+ for(let j=0;j<13;j++){
+  let hand;
+  if(i===j) hand=ranks[i]+ranks[j];
+  else if(i<j) hand=ranks[i]+ranks[j]+"s";
+  else hand=ranks[j]+ranks[i]+"o";
+
+  let div=document.createElement("div");
+  div.className="cell";
+  div.innerText=hand;
+
+  grid.appendChild(div);
+  cells[hand]=div;
+ }
+}
+
+// RESET
+function reset(){
+ Object.values(cells).forEach(c=>{
+  c.className="cell";
+ });
+}
+
+// APPLICA RANGE
+function apply(list, type){
+ list.forEach(h=>{
+  if(cells[h]) cells[h].classList.add(type);
+ });
+}
+
+// DATABASE
+const ranges = {
+
+// UTG OPEN
+UTG_open: {
+ open: ["AA","KK","QQ","JJ","TT","99","AKs","AQs","AJs","KQs","AKo"]
+},
+
+HJ_open: {
+ open: ["AA","KK","QQ","JJ","TT","99","88","AK","AQ","AJ","KQ","KJs","QJs"]
+},
+
+CO_open: {
+ open: ["22","33","44","55","66","77","88","99","TT","JJ","QQ","KK","AA",
+ "A2s","A3s","A4s","A5s","A6s","A7s","A8s","A9s","ATs","AJs","AQs","AKs",
+ "K9s","KTs","KJs","KQs","QTs","QJs","JTs","T9s"]
+},
+
+BTN_open: {
+ open: ["22","33","44","55","66","77","88","99","TT","JJ","QQ","KK","AA",
+ "A2s","A3s","A4s","A5s","A6s","A7s","A8s","A9s","ATs","AJs","AQs","AKs",
+ "K5s","K6s","K7s","K8s","K9s","KTs","KJs","KQs",
+ "Q8s","Q9s","QTs","QJs","J9s","JTs","T9s","98s"]
+},
+
+// BB VS BTN
+BB_vs_BTN: {
+ flat: ["A2s","A3s","A4s","A5s","K9s","Q9s","J9s","T9s","98s","87s","76s","65s","54s"],
+ threebet: ["QQ","KK","AA","AKs","AKo","A5s"]
+},
+
+// BB VS CO
+BB_vs_CO: {
+ flat: ["A2s","A3s","A4s","KTs","QTs","JTs","T9s"],
+ threebet: ["QQ","KK","AA","AK"]
+},
+
+// SB VS BTN
+SB_vs_BTN: {
+ flat: ["AJs","KQs","QJs","JTs"],
+ threebet: ["QQ","KK","AA","AK","AQ","A5s"]
+},
+
+// 10bb PUSH
+"10bb_UTG": {
+ open: ["22","33","44","55","66","77","88","99","TT","JJ","QQ","KK","AA","AK","AQ"]
+},
+
+"10bb_BTN": {
+ open: ["22","33","44","55","66","77","88","99","TT","JJ","QQ","KK","AA",
+ "A2","A3","A4","A5","A6","A7","A8","A9","AT","AJ","AQ","AK",
+ "K8","K9","KT","KJ","KQ"]
+}
+
+};
+
+// LOAD
+function loadSpot(){
+ reset();
+ const spot = document.getElementById("spot").value;
+ const data = ranges[spot];
+
+ if(!data) return;
+
+ if(data.open) apply(data.open,"open");
+ if(data.flat) apply(data.flat,"flat");
+ if(data.threebet) apply(data.threebet,"threebet");
+}
+
+// INIT
+loadSpot();
+
+</script>
+
+</body>
+</html>
